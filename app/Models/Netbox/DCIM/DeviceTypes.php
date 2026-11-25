@@ -29,4 +29,32 @@ class DeviceTypes extends BaseModel
         }
         return $custom;
     }
+
+    /**
+     * Every device type keyed by upper-cased model, with its default platform name (null if none set).
+     * If two device types share a model, one with a default platform wins over one without.
+     */
+    public static function getDefaultPlatformsByModel()
+    {
+        $map = [];
+        $types = static::where('limit', 1000)->get();
+        foreach($types as $type)
+        {
+            if(!isset($type->model) || !$type->model)
+            {
+                continue;
+            }
+            $key = strtoupper(trim($type->model));
+            $platform = $type->default_platform->name ?? null;
+            if(isset($map[$key]) && $map[$key]['default_platform'] && !$platform)
+            {
+                continue;
+            }
+            $map[$key] = [
+                'device_type_id'    =>  $type->id,
+                'default_platform'  =>  $platform,
+            ];
+        }
+        return $map;
+    }
 }

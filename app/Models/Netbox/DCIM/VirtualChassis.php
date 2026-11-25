@@ -74,6 +74,10 @@ class VirtualChassis extends BaseModel
         //Code here to determine which IRB interface the device is using for mgmt. future...
         $option61 = false;
         $master = $this->getMaster();
+        if(!$master)
+        {
+            return null;
+        }
         $ip = $master->getIpAddress();
         if(!$ip)
         {

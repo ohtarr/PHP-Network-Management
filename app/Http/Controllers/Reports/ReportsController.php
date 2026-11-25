@@ -8,8 +8,10 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Netbox\IPAM\Prefixes;
 use App\Models\Netbox\IPAM\Roles;
 use App\Models\Netbox\DCIM\Sites;
+use App\Models\Netbox\DCIM\DeviceTypes;
 use App\Models\Gizmo\Dhcp;
 use App\Models\LibreNMS\Device;
+use App\Models\Mist\Device as MistDevice;
 
 class ReportsController extends Controller
 {
@@ -128,5 +130,98 @@ class ReportsController extends Controller
             $newarray[] = $tmp;
         }
         return response()->json($newarray);
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/reports/mist/firmware",
+     *     summary="Get Mist devices not running their Netbox default platform version",
+     *     description="Pulls the full Mist org inventory (including every virtual chassis member), keeps only devices currently connected to Mist that report a running version, matches each device's model to a Netbox device type, and compares the running version to the device type's default platform. Devices that cannot be compared are returned in 'unmatched' with a reason.",
+     *     tags={"Reports"},
+     *     @OA\Parameter(
+     *         name="type",
+     *         in="query",
+     *         required=false,
+     *         description="Mist device type to include",
+     *         @OA\Schema(type="string", enum={"all","ap","switch","gateway"}, default="all")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Mismatched and unmatched Mist devices",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="mismatched", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="unmatched", type="array", @OA\Items(type="object"))
+     *         )
+     *     ),
+     *     @OA\Response(response=422, description="Invalid type")
+     * )
+     */
+    public function getMistFirmwareMismatches(Request $request)
+    {
+        $type = strtolower((string) $request->query('type', 'all'));
+        $types = ['all', 'ap', 'switch', 'gateway'];
+        if(!in_array($type, $types, true))
+        {
+            abort(422, "Invalid type. Allowed values: " . implode(', ', $types));
+        }
+
+        //vc=true returns each virtual chassis member as its own inventory record
+        $filters = ['vc' => 'true'];
+        if($type != 'all')
+        {
+            $filters['type'] = $type;
+        }
+
+        $platforms = DeviceTypes::getDefaultPlatformsByModel();
+        $devices = MistDevice::getAllPages(null, $filters);
+
+        $mismatched = [];
+        $unmatched = [];
+        foreach($devices as $device)
+        {
+            //only compare devices currently connected to Mist that report a running version
+            if(empty($device->connected) || empty($device->version))
+            {
+                continue;
+            }
+            $model = $device->model ?? null;
+            $version = $device->version ?? null;
+            $record = [
+                'name'              =>  $device->name ?? null,
+                'serial'            =>  $device->serial ?? null,
+                'mac'               =>  $device->mac ?? null,
+                'type'              =>  $device->type ?? null,
+                'model'             =>  $model,
+                'site_id'           =>  $device->site_id ?? null,
+                'vc_mac'            =>  $device->vc_mac ?? null,
+                'running_version'   =>  $version,
+            ];
+
+            $key = strtoupper(trim((string) $model));
+            if(!$key || !isset($platforms[$key]))
+            {
+                $record['reason'] = 'No Netbox device type matches this model';
+                $unmatched[] = $record;
+                continue;
+            }
+            $record['netbox_device_type_id'] = $platforms[$key]['device_type_id'];
+            $default = $platforms[$key]['default_platform'];
+            if(!$default)
+            {
+                $record['reason'] = 'Netbox device type has no default platform';
+                $unmatched[] = $record;
+                continue;
+            }
+            $record['default_version'] = $default;
+            if($version !== $default)
+            {
+                $mismatched[] = $record;
+            }
+        }
+
+        return response()->json([
+            'mismatched'    =>  $mismatched,
+            'unmatched'     =>  $unmatched,
+        ]);
     }
 }

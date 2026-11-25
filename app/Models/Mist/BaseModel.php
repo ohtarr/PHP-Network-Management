@@ -88,6 +88,45 @@ class BaseModel extends Model
         return static::getQuery()->first($path);
     }
 
+    /**
+     * GET every page of a Mist list endpoint using Mist's limit/page query parameters.
+     * Keeps requesting pages until one comes back empty or contains nothing new
+     * (the latter guards against an endpoint that ignores 'page' and repeats itself).
+     */
+    public static function getAllPages($path = null, array $filters = [], int $limit = 1000, int $maxPages = 100)
+    {
+        $path = $path ?? static::getPath();
+        $items = [];
+        for($page = 1; $page <= $maxPages; $page++)
+        {
+            $query = static::getQuery();
+            foreach($filters as $key => $value)
+            {
+                $query->where($key, $value);
+            }
+            $results = $query->where('limit', $limit)->where('page', $page)->get($path, 1);
+            if(!is_array($results) || count($results) == 0)
+            {
+                break;
+            }
+            $new = 0;
+            foreach($results as $result)
+            {
+                $hash = md5(json_encode($result));
+                if(!isset($items[$hash]))
+                {
+                    $items[$hash] = $result;
+                    $new++;
+                }
+            }
+            if($new == 0)
+            {
+                break;
+            }
+        }
+        return static::hydrateMany(array_values($items));
+    }
+
     public static function create(array $params)
     {
         return static::getQuery()->post(static::getPath(), $params);

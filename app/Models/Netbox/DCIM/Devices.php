@@ -440,7 +440,7 @@ class Devices extends BaseModel
         }
     } */
 
-    public function generateDhcpReservation()
+/*     public function generateDhcpReservation()
     {
         $option61 = false;
         //If dhcp_id is defined on netbox device, return it
@@ -494,7 +494,7 @@ class Devices extends BaseModel
             'hwaddress'   =>  $dhcpid,
             'description' =>  "NETMAN-" . $this->name,
         ];
-    }
+    } */
 
     public function getSnipeitAsset()
     {

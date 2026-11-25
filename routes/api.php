@@ -131,6 +131,7 @@ Route::get('dhcp/gizmo/overlap/{network}/{bitmask}', [App\Http\Controllers\Dhcp\
 Route::get('reports/sitesubnets', [App\Http\Controllers\Reports\ReportsController::class, 'siteSubnetReport']);
 Route::get('reports/dhcp/orphanedscopes', [App\Http\Controllers\Reports\ReportsController::class, 'getOrphanedDhcpScopes']);
 Route::get('reports/opengear/status', [App\Http\Controllers\Reports\ReportsController::class, 'getOpengearStatus']);
+Route::get('reports/mist/firmware', [App\Http\Controllers\Reports\ReportsController::class, 'getMistFirmwareMismatches']);
 
 Route::get('diagrams', [App\Models\Diagram\DiagramController::class, 'index']);
 Route::get('diagrams/generate/{site_id}', [App\Models\Diagram\DiagramController::class, 'generate']);
