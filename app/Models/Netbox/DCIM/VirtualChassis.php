@@ -3,9 +3,7 @@
 namespace App\Models\Netbox\DCIM;
 
 use App\Models\Netbox\BaseModel;
-use App\Models\Netbox\DCIM\Devices;
-use App\Models\Netbox\IPAM\Prefixes;
-use App\Models\Dhcp\SubnetV4;
+use App\Models\Dhcp\ReservationV4;
 use App\Models\Mist\Device;
 
 #[\AllowDynamicProperties]
@@ -67,82 +65,53 @@ class VirtualChassis extends BaseModel
         return Device::findByName($this->name);
     }
 
-    public function generateKeaReservation()
+    /**
+     * Kea DHCPv4 reservation for this virtual chassis.
+     *
+     * @param int $irb IRB interface number used for Mist DHCP-ID generation.
+     */
+    public function generateKeaReservation(int $irb = 0): ?object
     {
-        //default irb interface to 0
-        $irb = 0;
-        //Code here to determine which IRB interface the device is using for mgmt. future...
-        $option61 = false;
+        $params = $this->generateDhcpParams($irb);
+        if (!$params) {
+            return null;
+        }
+
+        return ReservationV4::generateKeaReservation($params['name'], $params['clientid'], $params['option61'], $params['ip']);
+    }
+
+    /**
+     * DHCP reservation parameters for this virtual chassis, sourced from its master member.
+     *
+     * Uses the master's IP and client ID directly; do NOT call $master->generateDhcpParams(),
+     * which would redirect back here since the master is a VC member.
+     *
+     * @param int $irb IRB interface number used for Mist DHCP-ID generation.
+     * @return array{name: string, clientid: string, ip: string, option61: bool}|null
+     *         null if there is no master, no IP, or no client ID could be generated.
+     */
+    public function generateDhcpParams(int $irb = 0): ?array
+    {
         $master = $this->getMaster();
-        if(!$master)
-        {
+        if (!$master) {
             return null;
         }
+
         $ip = $master->getIpAddress();
-        if(!$ip)
-        {
+        if (!$ip) {
             return null;
         }
-        $dhcpid = null;
-        //If dhcp_id is defined on netbox device, return it
-        if(!$dhcpid && isset($master->custom_fields->dhcp_id))
-        {
-            $dhcpid = strtolower(preg_replace('/[^a-fA-F0-9]/', '', $master->custom_fields->dhcp_id));
-            if($dhcpid)
-            {
-                $option61 = true;
-            }
-        }
-        //If device is Juniper, rely on mist to determine dhcpid
-        if(!$dhcpid && isset($master->device_type->manufacturer->name) && $master->device_type->manufacturer->name == "Juniper")
-        {
-            $mistdevice = $master->getMistDeviceBySerial();
-            if(isset($mistdevice->id))
-            {
-                $dhcpid = $mistdevice->generateDhcpIdHex($irb);
-                if($dhcpid)
-                {
-                    $option61 = true;
-                }
-            }
-        }
-        //Attempt to determine device MAC ADDRESS from the inventory tool.
-        if(!$dhcpid)
-        {
-            $asset = $master->getSnipeitAsset();
-            if(isset($asset->custom_fields->mac->value))
-            {
-                $dhcpid = strtolower(preg_replace('/[^a-fA-F0-9]/', '', $asset->custom_fields->mac->value));
-            }
-        }
-        //If all else fails, try to determine MAC ADDRESS from Device outputs.
-        if(!$dhcpid)
-        {
-            $nmdevice = $master->getNetmanDevice();
-            if(isset($nmdevice->id))
-            {
-                $dhcpid = strtolower(preg_replace('/[^a-fA-F0-9]/', '', $nmdevice->getMac()));
-            }
-        }
-        $description = "NETMAN-" . $this->name;
-        $scope = SubnetV4::findByIp($ip);
-        if(!isset($scope->id))
-        {
+
+        $client = $master->generateDhcpClientId($irb);
+        if (!$client) {
             return null;
         }
-        $params = [];
-        $params['subnetId'] = $scope->id;
-        if($option61)
-        {
-            $params['hwAddress'] = null;
-            $params['clientId'] = $dhcpid;
-        } else {
-            $params['hwAddress'] = $dhcpid;
-            $params['clientId'] = null;
-        }
-        $params['ipAddress'] = $ip;
-        $params['usercontext'] = (object) ['description' => $description];
-        $params['useOption61ClientId'] = $option61;
-        return (object)$params;
+
+        return [
+            'name'     => $this->name,
+            'clientid' => $client['id'],
+            'ip'       => $ip,
+            'option61' => $client['option61'],
+        ];
     }
 }

@@ -3,17 +3,8 @@
 namespace App\Models\Netbox\DCIM;
 
 use App\Models\Netbox\BaseModel;
-use App\Models\Netbox\DCIM\Locations;
-use App\Models\Netbox\DCIM\Interfaces;
-use App\Models\Netbox\DCIM\FrontPorts;
-use App\Models\Netbox\DCIM\RearPorts;
-use App\Models\Netbox\DCIM\Racks;
-use App\Models\Netbox\DCIM\ModuleBays;
-use App\Models\Netbox\DCIM\PowerPorts;
-use App\Models\Netbox\IPAM\Prefixes;
 use App\Models\Netbox\IPAM\IpAddresses;
 use App\Models\Mist\Device as MistDevice;
-use App\Models\Dhcp\SubnetV4;
 use App\Models\Dhcp\ReservationV4;
 use App\Models\Device\Device;
 use App\Models\SnipeIT\Assets;
@@ -306,120 +297,51 @@ class Devices extends BaseModel
         return $dnsrecords;
     }
 
-/*     public function generateDhcpId()
+    /**
+     * Kea DHCPv4 reservation for this device. VC members resolve to their chassis reservation.
+     *
+     * @param int $irb IRB interface number used for Mist DHCP-ID generation.
+     */
+    public function generateKeaReservation(int $irb = 0): ?object
     {
-        //default irb interface to 0
-        $irb = 0;
-        //Code here to determine which IRB interface the device is using for mgmt. future...
+        $params = $this->generateDhcpParams($irb);
+        if (!$params) {
+            return null;
+        }
 
-        //If dhcp_id is defined on netbox device, return it
-        if(isset($this->custom_fields->dhcp_id))
-        {
-            return strtolower(preg_replace('/[^a-fA-F0-9]/', '', $this->custom_fields->dhcp_id));
-        }
-        //If device is Juniper, rely on mist to determine dhcpid
-        if(isset($this->device_type->manufacturer->name) && $this->device_type->manufacturer->name == "Juniper")
-        {
-            $mistdevice = $this->getMistDeviceBySerial();
-            return $mistdevice->generateDhcpIdHex($irb);
-        }
-        //Attempt to determine device MAC ADDRESS from the inventory tool.
-        $asset = $this->getSnipeitAsset();
-        if(isset($asset->custom_fields->mac->value))
-        {
-            return strtolower(preg_replace('/[^a-fA-F0-9]/', '', $asset->custom_fields->mac->value));
-        }
-        //If all else fails, try to determine MAC ADDRESS from Device outputs.
-        if(!$mac)
-        {
-            $nmdevice = $this->getNetmanDevice();
-            if(isset($nmdevice->id))
-            {
-                return strtolower(preg_replace('/[^a-fA-F0-9]/', '', $nmdevice->getMac()));
-            }
-        }
-    } */
+        return ReservationV4::generateKeaReservation($params['name'], $params['clientid'], $params['option61'], $params['ip']);
+    }
 
-    public function generateKeaReservation()
+    /**
+     * DHCP reservation parameters for this device. VC members return their chassis' parameters.
+     *
+     * @param int $irb IRB interface number used for Mist DHCP-ID generation.
+     * @return array{name: string, clientid: string, ip: string, option61: bool}|null
+     *         null if the device has no IP or no client ID could be generated.
+     */
+    public function generateDhcpParams(int $irb = 0): ?array
     {
-        if(isset($this->virtual_chassis->id))
-        {
-            return $this->getVirtualChassis()->generateKeaReservation();
+        if (isset($this->virtual_chassis->id)) {
+            $vc = $this->getVirtualChassis();
+            return $vc ? $vc->generateDhcpParams($irb) : null;
         }
+
         $ip = $this->getIpAddress();
-        if(!$ip)
-        {
+        if (!$ip) {
             return null;
         }
-        //default irb interface to 0
-        $irb = 0;
-        //Code here to determine which IRB interface the device is using for mgmt. future...
-        $option61 = false;
-        $dhcpid = null;
-        //If dhcp_id is defined on netbox device, return it
-        if(isset($this->custom_fields->dhcp_id))
-        {
-            $dhcpid = strtolower(preg_replace('/[^a-fA-F0-9]/', '', $this->custom_fields->dhcp_id));
-            if($dhcpid)
-            {
-                $option61 = true;
-            }
-        }
-        //If device is Juniper, rely on mist to determine dhcpid
-        if(!$dhcpid && isset($this->device_type->manufacturer->name) && $this->device_type->manufacturer->name == "Juniper")
-        {
-            $mistdevice = $this->getMistDeviceBySerial();
-            if(isset($mistdevice->id))
-            {
-                $dhcpid = $mistdevice->generateDhcpIdHex($irb);
-                if($dhcpid)
-                {
-                    $option61 = true;
-                }
-            }
-        }
-        //Attempt to determine device MAC ADDRESS from the inventory tool.
-        if(!$dhcpid)
-        {
-            $asset = $this->getSnipeitAsset();
-            if(isset($asset->custom_fields->mac->value))
-            {
-                $dhcpid = strtolower(preg_replace('/[^a-fA-F0-9]/', '', $asset->custom_fields->mac->value));
-            }
-        }
-        //If all else fails, try to determine MAC ADDRESS from Device outputs.
-        if(!$dhcpid)
-        {
-            $nmdevice = $this->getNetmanDevice();
-            if(isset($nmdevice->id))
-            {
-                $dhcpid = strtolower(preg_replace('/[^a-fA-F0-9]/', '', $nmdevice->getMac()));
-            }
-        }
-        if(!$dhcpid)
-        {
+
+        $client = $this->generateDhcpClientId($irb);
+        if (!$client) {
             return null;
         }
-        $description = "NETMAN-" . $this->name;
-        $scope = SubnetV4::findByIp($ip);
-        if(!isset($scope->id))
-        {
-            return null;
-        }
-        $params = [];
-        $params['subnetId'] = $scope->id;
-        if($option61)
-        {
-            $params['hwAddress'] = null;
-            $params['clientId'] = $dhcpid;
-        } else {
-            $params['hwAddress'] = $dhcpid;
-            $params['clientId'] = null;
-        }
-        $params['ipAddress'] = $ip;
-        $params['usercontext'] = (object) ['description' => $description];
-        $params['useOption61ClientId'] = $option61;
-        return (object)$params;
+
+        return [
+            'name'     => $this->name,
+            'clientid' => $client['id'],
+            'ip'       => $ip,
+            'option61' => $client['option61'],
+        ];
     }
 
     public function getDhcpReservationByIp()
@@ -431,71 +353,6 @@ class Devices extends BaseModel
         }
     }
 
-/*     public function getDhcpReservationByDhcpId()
-    {
-        $dhcpid = $this->generateDhcpId();
-        if(isset($dhcpid) && $dhcpid)
-        {
-            return ReservationV4::findByMac($dhcpid);
-        }
-    } */
-
-/*     public function generateDhcpReservation()
-    {
-        $option61 = false;
-        //If dhcp_id is defined on netbox device, return it
-        if(isset($this->custom_fields->dhcp_id))
-        {
-            $dhcpid = strtolower(preg_replace('/[^a-zA-z0-9]/', '', $this->custom_fields->dhcp_id));
-            $option61 = true;
-        }
-        if(!isset($dhcpid))
-        {
-            if(isset($this->device_type->manufacturer->name) && $this->device_type->manufacturer->name == "Juniper")
-            {
-                $mistdevice = $this->getMistDeviceBySerial();
-                $dhcpipd =  $mistdevice->generateDhcpIdHex();
-                $option61 = true;
-            }
-        }
-        if(!isset($dhcpid))
-        {
-            $asset = $this->getSnipeitAsset();
-            if(isset($asset->custom_fields->mac->value))
-            {
-                $dhcpid = strtolower(preg_replace('/[^a-fA-F0-9]/', '', $asset->custom_fields->mac->value));
-            }
-        }
-
-        if(!$dhcpid)
-        {
-            $nmdevice = $this->getNetmanDevice();
-            if(isset($nmdevice->id))
-            {
-                $dhcpid = strtolower(preg_replace('/[^a-fA-F0-9]/', '', $nmdevice->getMac()));
-            }
-        }
-        $ip = $this->getIpAddress();
-        $scope = SubnetV4::findByIp($ip);
-
-        $params = [];
-        $params['subnetId'] = $scope->id;
-        if($option61)
-        {
-            $params['clientId'] = $dhcpid;
-        } else {
-            $params['hwAddress'] = $dhcpid;
-        }
-        $params['ipAddress'] = $this->getIpAddress();
-        $params['usercontext']['description'] = $this->
-        $params['useOption61ClientId'] = $option61;
-        $params = [
-            'ipaddress'   =>  $ip,
-            'hwaddress'   =>  $dhcpid,
-            'description' =>  "NETMAN-" . $this->name,
-        ];
-    } */
-
     public function getSnipeitAsset()
     {
         $serial = $this->serial ?? null;
@@ -503,5 +360,82 @@ class Devices extends BaseModel
         {
             return Assets::findByTag($serial);
         }
+    }
+
+    /**
+     * Resolve the DHCP client identifier. Ordered fallback chain; first strategy
+     * to yield a non-empty ID wins.
+     *
+     * @param int $irb IRB interface number used for Mist DHCP-ID generation.
+     * @return array{id: string, option61: bool}|null
+     */
+    public function generateDhcpClientId(int $irb = 0): ?array
+    {
+        $strategies = [
+            fn () => $this->dhcpIdFromCustomField(),   // client-id or MAC, per custom_fields->dhcp_option61
+            fn () => $this->dhcpIdFromMist($irb),        // option 61 client-id (Juniper)
+            fn () => $this->dhcpIdFromSnipeIt(),       // MAC
+            fn () => $this->dhcpIdFromNetman(),        // MAC
+        ];
+
+        foreach ($strategies as $strategy) {
+            if ($result = $strategy()) {
+                return $result;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * custom_fields->dhcp_id, with custom_fields->dhcp_option61 (boolean) deciding whether it is
+     * an option 61 client-id (true) or a MAC / hw-address (false or not set).
+     */
+    private function dhcpIdFromCustomField(): ?array
+    {
+        $id = ReservationV4::normalizeDhcpId($this->custom_fields->dhcp_id ?? null);
+        if (!$id) {
+            return null;
+        }
+
+        $option61 = filter_var($this->custom_fields->dhcp_option61 ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        return ['id' => $id, 'option61' => $option61];
+    }
+
+    private function dhcpIdFromMist(int $irb): ?array
+    {
+        if (($this->device_type->manufacturer->name ?? null) !== 'Juniper') {
+            return null;
+        }
+
+        $mist = $this->getMistDeviceBySerial();
+        if (!isset($mist->id)) {
+            return null;
+        }
+
+        $id = ReservationV4::normalizeDhcpId($mist->generateDhcpIdHex($irb));
+
+        return $id ? ['id' => $id, 'option61' => true] : null;
+    }
+
+    private function dhcpIdFromSnipeIt(): ?array
+    {
+        $asset = $this->getSnipeitAsset();
+        $id = ReservationV4::normalizeDhcpId($asset->custom_fields->mac->value ?? null);
+
+        return $id ? ['id' => $id, 'option61' => false] : null;
+    }
+
+    private function dhcpIdFromNetman(): ?array
+    {
+        $nmdevice = $this->getNetmanDevice();
+        if (!isset($nmdevice->id)) {
+            return null;
+        }
+
+        $id = ReservationV4::normalizeDhcpId($nmdevice->getMac());
+
+        return $id ? ['id' => $id, 'option61' => false] : null;
     }
 }
