@@ -18,6 +18,7 @@ class ReportsController extends Controller
     public function __construct()
     {
 	    //$this->middleware('auth:api');
+	    $this->middleware('auth:api')->only(['getMistFirmwareMismatches']);
     }
 
     /**
@@ -153,11 +154,17 @@ class ReportsController extends Controller
      *             @OA\Property(property="unmatched", type="array", @OA\Items(type="object"))
      *         )
      *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=422, description="Invalid type")
      * )
      */
     public function getMistFirmwareMismatches(Request $request)
     {
+        $user = auth()->user();
+        if ($user->cant('read', MistDevice::class)) {
+            abort(401, 'You are not authorized');
+        }
+
         $type = strtolower((string) $request->query('type', 'all'));
         $types = ['all', 'ap', 'switch', 'gateway'];
         if(!in_array($type, $types, true))
