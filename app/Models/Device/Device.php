@@ -210,7 +210,7 @@ class Device extends Model
         }
         foreach ($candidates as $credential) {
             try {
-                $exe = env('PYTHON_EXE');
+                $exe = config('automation.python_exe');
                 $cmd = "{$exe} bin/testcreds.py --host=\"{$ip}\" --username=\"{$credential->username}\" --password=\"{$credential->passkey}\"";
                 //print $cmd . PHP_EOL;
                 $output = intval(shell_exec($cmd));
@@ -321,7 +321,7 @@ class Device extends Model
             $type = $this->data['netmiko_type'];
         }
 
-        $exe = env('PYTHON_EXE');
+        $exe = config('automation.python_exe');
         //$output = shell_exec("python3 bin/runcmd.py '{$ip}' '{$username}' '{$password}' '{$type}' '{$cmd}'");
         $cmd = "{$exe} bin/runcmd.py --host=\"{$ip}\" --username=\"{$username}\" --password=\"{$password}\" --type=\"{$type}\" --cmd=\"$cmd\" --timeout=\"$timeout\"";
         //print $cmd . PHP_EOL;
@@ -374,7 +374,7 @@ class Device extends Model
             $timeout = $this->cli_timeout;
         }
 
-        $exe = env('PYTHON_EXE');
+        $exe = config('automation.python_exe');
 
         // Build one --cmd argument per command so runcmd.py runs them all in a single SSH session
         $cmdArgs = '';
@@ -416,7 +416,7 @@ class Device extends Model
         }
         $username = $credential->username;
         $password = $credential->passkey;
-        $exe = env('PYTHON_EXE');
+        $exe = config('automation.python_exe');
         $cmd = "{$exe} bin/detecttype.py --host=\"{$ip}\" --username=\"{$username}\" --password=\"{$password}\"";
         //print $cmd . PHP_EOL;
         $output = shell_exec($cmd);
@@ -769,7 +769,7 @@ class Device extends Model
         }
 
         $data      = $this->getOutputs($type);
-        $retention = (int) env('DEVICE_OUTPUT_RETENTION', 0);
+        $retention = config('automation.device_output_retention');
 
         foreach ($data as $key => $output) {
             if (!$output) {

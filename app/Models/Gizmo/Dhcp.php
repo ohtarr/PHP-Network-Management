@@ -27,7 +27,7 @@ class Dhcp extends Gizmo
 
     public static function getToken()
     {
-        return Azure::getToken('api://' . env('GIZMO_CLIENT_ID') . '/.default');
+        return Azure::getToken('api://' . config('gizmo.client_id') . '/.default');
     }
 
     //get ALL records of this model

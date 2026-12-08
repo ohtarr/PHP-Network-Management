@@ -12,9 +12,9 @@ class QueryBuilder
     public static function getGuzzleClient()
     {
         return new GuzzleClient([
-            'base_uri'  =>   env('SNIPEIT_BASE_URL'),
+            'base_uri'  =>   config('snipeit.base_url'),
             'headers'   =>  [
-                'authorization' => "Bearer " . env('SNIPEIT_TOKEN'),
+                'authorization' => "Bearer " . config('snipeit.token'),
                 'Accept'        => 'application/json',
                 'Content-Type'  =>  'application/json',
             ],

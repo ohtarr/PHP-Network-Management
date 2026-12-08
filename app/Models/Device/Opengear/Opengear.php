@@ -440,8 +440,8 @@ class Opengear extends \App\Models\Device\Device
         if(!$this->apiToken)
         {
             $body = [
-                'username'  =>  env('OPENGEAR_USERNAME'),
-                'password'  =>  env('OPENGEAR_PASSWORD'),
+                'username'  =>  config('opengear.username'),
+                'password'  =>  config('opengear.password'),
             ];
             $client = new GuzzleClient([
                 'base_uri'  =>   "https://" . $this->getIpAddress() . "/api/v1.7/",

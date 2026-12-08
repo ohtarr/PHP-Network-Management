@@ -88,9 +88,9 @@ return [
             'url' => env('DATABASE4_URL'),
             'host' => env('DB4_HOST', '127.0.0.1'),
             'port' => env('DB4_PORT', '3306'),
-            'database' => env('DB4_DATABASE', 'forge'),
-            'username' => env('DB4_USERNAME', 'forge'),
-            'password' => env('DB4_PASSWORD', ''),
+            'database' => env('DB4_DATABASE'),
+            'username' => env('DB4_USERNAME'),
+            'password' => env('DB4_PASSWORD'),
             'unix_socket' => env('DB4_SOCKET', ''),
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_unicode_ci',
@@ -100,7 +100,9 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+                // Only verify the server cert when a CA is supplied.
+                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => env('MYSQL_ATTR_SSL_CA') ? true : null,
+            ], fn ($v) => $v !== null) : [],
         ],
 
         'pgsql' => [

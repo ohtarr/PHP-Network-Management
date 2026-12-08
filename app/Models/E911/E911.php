@@ -12,32 +12,48 @@ use \EmergencyGateway\EGW;
 class E911 extends Model
 {
     //primary_Key of model.
-    public $username;
-    public $password;
-    public $snmp_community;
+    protected $username;
+    protected $password;
+    protected $snmp_community;
     public $soap_url;
     public $soap_wsdl;
-    //url suffix to access ALL endpoint
-    public $all_url = "";
 
     protected $connection = 'mysql-E911';
 
     protected $guarded = [];
 
+    //Never serialize gateway credentials.
+    protected $hidden = ['username', 'password', 'snmp_community'];
+
     public $where = [];
 
-/*     public static function init()
+    public function __construct(array $attributes = [])
     {
-        static::$username = env('E911_SOAP_USER');
-        static::$password = env('E911_SOAP_PASS');
-        static::$snmp_community = env('E911_SNMP_RW');
-    } */
+        parent::__construct($attributes);
+        $this->username = config('e911.soap_user');
+        $this->password = config('e911.soap_pass');
+        $this->snmp_community = config('e911.snmp_rw');
+    }
 
-    public function __construct()
+    //Reads go through Eloquent; writes must use the gateway SOAP API.
+    public function newEloquentBuilder($query)
     {
-        $this->username = env('E911_SOAP_USER');
-        $this->password = env('E911_SOAP_PASS');
-        $this->snmp_community = env('E911_SNMP_RW');
+        return new ReadOnlyBuilder($query);
+    }
+
+    protected function performInsert(\Illuminate\Database\Eloquent\Builder $query)
+    {
+        throw new \LogicException('The E911 gateway database is read-only. Use the gateway SOAP API.');
+    }
+
+    protected function performUpdate(\Illuminate\Database\Eloquent\Builder $query)
+    {
+        throw new \LogicException('The E911 gateway database is read-only. Use the gateway SOAP API.');
+    }
+
+    protected function performDeleteOnModel()
+    {
+        throw new \LogicException('The E911 gateway database is read-only. Use the gateway SOAP API.');
     }
 
     public function getEgw()

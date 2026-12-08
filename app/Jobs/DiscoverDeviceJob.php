@@ -27,7 +27,7 @@ class DiscoverDeviceJob implements ShouldQueue
     public function __construct($options)
     {
         $this->options = $options;
-        $this->onQueue(env('NETBOX_DISCOVERY_QUEUE', 'netbox-discovery'));
+        $this->onQueue(config('netbox.discovery_queue'));
     }
 
     /**

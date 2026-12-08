@@ -165,14 +165,14 @@
         window.ui = ui
 
         ui.initOAuth({
-            clientId: "{{ env('AZURE_AD_CLIENT_ID') }}",
-            scopes: "openid profile email api://{{ env('AZURE_AD_CLIENT_ID') }}/access_as_user",
+            clientId: "{{ config('azure.client_id') }}",
+            scopes: "openid profile email api://{{ config('azure.client_id') }}/access_as_user",
             additionalQueryStringParams: { nonce: "swagger-ui" },
         });
 
         // MutationObserver: force-fill client_id input whenever the auth dialog opens
         // (React controlled inputs require native setter + synthetic event)
-        var OAUTH_CLIENT_ID = "{{ env('AZURE_AD_CLIENT_ID') }}";
+        var OAUTH_CLIENT_ID = "{{ config('azure.client_id') }}";
         var observer = new MutationObserver(function() {
             var input = document.querySelector('input#client_id');
             if (input && input.value !== OAUTH_CLIENT_ID) {

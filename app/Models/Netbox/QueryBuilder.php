@@ -15,16 +15,16 @@ class QueryBuilder
 
     public function __construct()
     {
-        $this->headers['Authorization'] = 'Token ' . env('NETBOX_API_TOKEN');
+        $this->headers['Authorization'] = 'Token ' . config('netbox.api_token');
         $this->guzzleOptions = [
-            'connect_timeout' => (float) env('NETBOX_HTTP_CONNECT_TIMEOUT', 5),
-            'timeout'         => (float) env('NETBOX_HTTP_TIMEOUT', 15),
+            'connect_timeout' => config('netbox.http_connect_timeout'),
+            'timeout'         => config('netbox.http_timeout'),
         ];
     }
 
     public function buildUrl()
     {
-        return env('NETBOX_BASE_URL') . "/api/" . $this->model->getApp() . "/" . $this->model->getModel() . "/";
+        return config('netbox.base_url') . "/api/" . $this->model->getApp() . "/" . $this->model->getModel() . "/";
     }
 
     public function hydrateOne($data)

@@ -239,7 +239,7 @@ class Devices extends BaseModel
                 }
             }
         }
-        $path = env('NETBOX_BASE_URL') . "/api/dcim/interfaces/";
+        $path = config('netbox.base_url') . "/api/dcim/interfaces/";
         $response = $this->update2($tomodify, $path);
     }
 

@@ -12,12 +12,12 @@ class BaseModel
 
     public static function getToken()
     {
-        return Azure::getToken('api://' . env('GIZMO_CLIENT_ID') . '/.default');
+        return Azure::getToken('api://' . config('gizmo.client_id') . '/.default');
     }
 
     public static function getBaseUrl()
     {
-        return env('GIZMO_URL');
+        return config('gizmo.url');
     }
 
     public static function getPath()

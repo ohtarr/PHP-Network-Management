@@ -56,7 +56,7 @@ class AutoDiscoverDevice extends Command
             return null;
         }
         //Add this IP to the cache and update the timeout.
-        Cache::store('cache_discovery')->put($this->option('ip'),0,env('DISCOVERY_CACHE_TIMEOUT'));
+        Cache::store('cache_discovery')->put($this->option('ip'),0,config('automation.discovery_cache_timeout'));
         //If ip is not in cache already, let's try to discover it!
         $device = new Device(['ip' => $this->option('ip')]);
         if($device->deviceExists())

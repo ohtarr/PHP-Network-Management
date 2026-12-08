@@ -128,7 +128,7 @@ class Room extends Model
     public function getE911Erl()
     {
         $erlname = $this->building->site->name . "_" . $this->id;
-        return E911Erl::all()->where('erl_id',$erlname)->first();
+        return E911Erl::where('erl_id', $erlname)->first();
     }
 
     public function getE911ErlLoc()
@@ -178,19 +178,19 @@ class Room extends Model
             }
             if(!$elin)
             {
-                throw \Exception('Unable to find an ELIN for Canadian site!');
+                throw new \Exception('Unable to find an ELIN for Canadian site!');
             }
             $number = $elin['number'];
         }
 
-        E911Erl::add($erlname, $address, $number);
+        (new E911Erl)->add($erlname, $address, $number);
         $erl = $this->getE911Erl();
         return $erl;
     }
 
     public function getTMSElin()
     {
-        $tms = new TMS(env('TMS_URL'),env('TMS_USERNAME'),env('TMS_PASSWORD'));
+        $tms = new TMS(config('tms.url'),config('tms.username'),config('tms.password'));
         $elins = $tms->getCaElins();
         $elin = $elins->where('name',$this->getErlName())->first();
         if($elin)
@@ -201,7 +201,7 @@ class Room extends Model
 
     public function reserveElin()
     {
-        $tms = new TMS(env('TMS_URL'),env('TMS_USERNAME'),env('TMS_PASSWORD'));
+        $tms = new TMS(config('tms.url'),config('tms.username'),config('tms.password'));
         return $tms->reserveCaElin($this->getErlName());
     }
 
@@ -212,7 +212,7 @@ class Room extends Model
         {
             return null;
         }
-        $tms = new TMS(env('TMS_URL'),env('TMS_USERNAME'),env('TMS_PASSWORD'));
+        $tms = new TMS(config('tms.url'),config('tms.username'),config('tms.password'));
         return $tms->releaseCaElin($elin['id']);
     }
 

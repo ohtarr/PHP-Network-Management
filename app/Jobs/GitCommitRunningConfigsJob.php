@@ -51,9 +51,9 @@ class GitCommitRunningConfigsJob implements ShouldQueue
         Log::info("GitCommitRunningConfigsJob: git commit output: {$commitOutput}");
 
         // Build authenticated push URL from env vars so credentials are never stored in .git/config
-        $baseUrl  = env('RUNNING_CONFIGS_REMOTE_URL');
-        $user     = env('GITLAB_USERNAME');
-        $token    = env('GITLAB_TOKEN');
+        $baseUrl  = config('running_configs.remote_url');
+        $user     = config('running_configs.gitlab_username');
+        $token    = config('running_configs.gitlab_token');
         $authUrl  = preg_replace('#https://#', "https://{$user}:{$token}@", $baseUrl);
 
         Log::info("GitCommitRunningConfigsJob: Running git push...");

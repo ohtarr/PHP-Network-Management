@@ -18,7 +18,7 @@ class VerifyNetboxWebhook
      */
     public function handle(Request $request, Closure $next): mixed
     {
-        $secret = env('NETBOX_WEBHOOK_SECRET');
+        $secret = config('netbox.webhook_secret');
 
         if (!$secret) {
             return response()->json(['error' => 'Webhook secret not configured.'], 500);

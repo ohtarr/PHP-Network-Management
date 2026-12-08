@@ -78,10 +78,10 @@ class AddressValidationController extends Controller
             );
 
             $EGW = new \EmergencyGateway\EGW(
-                env("E911_ERL_SOAP_URL"),
-                env("E911_ERL_SOAP_WSDL"),
-                env("E911_SOAP_USER"),
-                env("E911_SOAP_PASS"),
+                config("e911.erl.soap_url"),
+                config("e911.erl.soap_wsdl"),
+                config("e911.soap_user"),
+                config("e911.soap_pass"),
                 ""
             );
             $RESPONSE['debug']['e911_submitted_address'] = $addressobj->__toArray();

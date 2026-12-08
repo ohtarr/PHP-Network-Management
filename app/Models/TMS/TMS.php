@@ -27,9 +27,9 @@ class TMS extends Model
 
 /*     public static function init()
     {
-        static::$url = env('TMS_URL');        
-        static::$username = env('TMS_USERNAME');
-        static::$password = env('TMS_PASSWORD');
+        static::$url = config('tms.url');        
+        static::$username = config('tms.username');
+        static::$password = config('tms.password');
     } */
 
     public static function guzzle(array $guzzleparams)
@@ -100,7 +100,7 @@ class TMS extends Model
 
     public function getCaElinBlockIds()
     {
-        return json_decode(env('TMS_CA_ELIN_BLOCK_IDS'));
+        return json_decode(config('tms.ca_elin_block_ids'));
     }
 
     public function getCaElins()

@@ -551,28 +551,28 @@ class Sites extends BaseModel
 
 		$variables = [
 			'SITE_CODE'		    =>	strtoupper($this->name),
-			'DHCP_1'            =>  env('MIST_DHCP_1'),
-			'DHCP_2'            =>  env('MIST_DHCP_2'),
-			'DHCP_3'            =>  env('MIST_DHCP_3'),
-            'DHCP_4'            =>  env('MIST_DHCP_4'),
-			'DNS_1'             =>  env('MIST_DNS_1'),
-			'DNS_2'             =>  env('MIST_DNS_2'),
-			'NTP_1'             =>  env('MIST_NTP_1'),
-			'NTP_2'             =>  env('MIST_NTP_2'),
-			'NTP_3'             =>  env('MIST_NTP_3'),
-			'PROBE_IP_1'        =>  env('MIST_PROBE_IP_1'),
-			'PROBE_IP_2'        =>  env('MIST_PROBE_IP_2'),
-			'DNS_SUFFIX_1'      =>  env('MIST_DNS_SUFFIX_1'),
-			'DNS_SUFFIX_2'      =>  env('MIST_DNS_SUFFIX_2'),
-			'TACACS_PLUS_1'     =>  env('MIST_TACACS_PLUS_1'),
-	        'CORP_WIFI_VLAN'   	=>  (int) env('MIST_CORP_WIFI_VLAN'),
-			'GUEST_WIFI_VLAN'   =>  (int) env('MIST_GUEST_WIFI_VLAN'),
+			'DHCP_1'            =>  config('mist.dhcp_1'),
+			'DHCP_2'            =>  config('mist.dhcp_2'),
+			'DHCP_3'            =>  config('mist.dhcp_3'),
+            'DHCP_4'            =>  config('mist.dhcp_4'),
+			'DNS_1'             =>  config('mist.dns_1'),
+			'DNS_2'             =>  config('mist.dns_2'),
+			'NTP_1'             =>  config('mist.ntp_1'),
+			'NTP_2'             =>  config('mist.ntp_2'),
+			'NTP_3'             =>  config('mist.ntp_3'),
+			'PROBE_IP_1'        =>  config('mist.probe_ip_1'),
+			'PROBE_IP_2'        =>  config('mist.probe_ip_2'),
+			'DNS_SUFFIX_1'      =>  config('mist.dns_suffix_1'),
+			'DNS_SUFFIX_2'      =>  config('mist.dns_suffix_2'),
+			'TACACS_PLUS_1'     =>  config('mist.tacacs_plus_1'),
+	        'CORP_WIFI_VLAN'   	=>  (int) config('mist.corp_wifi_vlan'),
+			'GUEST_WIFI_VLAN'   =>  (int) config('mist.guest_wifi_vlan'),
    			'SITE_AGG_PREFIX'	=>	$supernet->network(),
 			'SITE_AGG_MASK'		=>	$supernet->length(),
-			'INT_WAN_INET_1'	=>	env('MIST_INT_WAN_INET_1'),
-			'INT_WAN_INET_2'	=>	env('MIST_INT_WAN_INET_2'),
-			'INT_WAN_KPN_1'		=>	env('MIST_INT_WAN_KPN_1'),
-			'INT_LAN_RANGE'		=>	env('MIST_INT_LAN_RANGE'),
+			'INT_WAN_INET_1'	=>	config('mist.int_wan_inet_1'),
+			'INT_WAN_INET_2'	=>	config('mist.int_wan_inet_2'),
+			'INT_WAN_KPN_1'		=>	config('mist.int_wan_kpn_1'),
+			'INT_LAN_RANGE'		=>	config('mist.int_lan_range'),
 		];
 
 		foreach($subnets as $vlan => $subnet)
@@ -604,10 +604,10 @@ class Sites extends BaseModel
 		$mistsettings = [
 			'persist_config_on_device'  =>  1,
 			'switch_mgmt'   =>  [
-				'root_password' =>  env('MIST_LOCAL_ADMIN_PASSWORD'),
+				'root_password' =>  config('mist.local_admin_password'),
 			],
 			'gateway_mgmt'  =>  [
-				'root_password' =>  env('MIST_LOCAL_ADMIN_PASSWORD'),
+				'root_password' =>  config('mist.local_admin_password'),
 				'app_usage'	=>	1,
 				'auto_signature_update' => [
 					'enable'		=>	true,
@@ -631,10 +631,10 @@ class Sites extends BaseModel
 					'0' => null,
 				],
 				'whitelisted_ssids' => [
-					'0' => env('MIST_WL_SSID_0'),
-					'1' => env('MIST_WL_SSID_1'),
-					'2' => env('MIST_WL_SSID_2'),
-					'3' => env('MIST_WL_SSID_3'),
+					'0' => config('mist.wl_ssid_0'),
+					'1' => config('mist.wl_ssid_1'),
+					'2' => config('mist.wl_ssid_2'),
+					'3' => config('mist.wl_ssid_3'),
 				],
 			],
 			'wids' => [
@@ -653,9 +653,9 @@ class Sites extends BaseModel
 
     public function generateMistSiteParameters()
 	{
-        $rftemplateid = env('MIST_RF_TEMPLATE_ID');
-        $networktemplateid = env('MIST_NETWORK_TEMPLATE_ID');
-        $gatewaytemplateid = env('MIST_GATEWAY_TEMPLATE_ID');
+        $rftemplateid = config('mist.rf_template_id');
+        $networktemplateid = config('mist.network_template_id');
+        $gatewaytemplateid = config('mist.gateway_template_id');
    		//Check to make sure RF template exists, if not get out of here!
         $rftemplate = RfTemplate::find($rftemplateid);
 		if(!$rftemplate)
@@ -727,8 +727,8 @@ class Sites extends BaseModel
     public function generateMistSiteGroups()
 	{
 		return [
-			env('MIST_SITE_GROUP_1'),
-			env('MIST_SITE_GROUP_2'),
+			config('mist.site_group_1'),
+			config('mist.site_group_2'),
 		];
 	}
 

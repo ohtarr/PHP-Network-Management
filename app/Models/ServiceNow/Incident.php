@@ -22,9 +22,9 @@ class Incident extends ServiceNowModel
 
     public function __construct(array $attributes = [])
     {
-        $this->snowbaseurl = env('SNOWBASEURL'); //https://mycompany.service-now.com/api/now/v1/table
-        $this->snowusername = env("SNOWUSERNAME");
-        $this->snowpassword = env("SNOWPASSWORD");
+        $this->snowbaseurl = config('servicenow.base_url'); //https://mycompany.service-now.com/api/now/v1/table
+        $this->snowusername = config('servicenow.username');
+        $this->snowpassword = config('servicenow.password');
 		parent::__construct($attributes);
     }
 

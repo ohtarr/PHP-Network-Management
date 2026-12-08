@@ -15,13 +15,13 @@ class QueryBuilder
 
     public function buildUrl()
     {
-        return env('SNOWBASEURL') . '/' . $this->model->getTable();
+        return config('servicenow.base_url') . '/' . $this->model->getTable();
     }
 
     public static function getGuzzleClient()
     {
         return new GuzzleClient([
-            'auth' => [env('SNOWUSERNAME'), env('SNOWPASSWORD')],
+            'auth' => [config('servicenow.username'), config('servicenow.password')],
             'headers' => [
                 'Accept' => 'application/json',
                 'Content-Type' => 'application/json',

@@ -9,6 +9,7 @@ namespace App\Models\E911;
 use App\Models\E911\E911;
 //use \EmergencyGateway\EGW;
 use App\Models\TMS\TMS;
+use Illuminate\Support\Facades\Log;
 
 class E911Erl extends E911
 {
@@ -19,12 +20,11 @@ class E911Erl extends E911
 
     protected $guarded = [];
 
-    public function __construct()
+    public function __construct(array $attributes = [])
     {
-        parent::__construct();
-        $this->all_url = env('E911_ERL_URL');
-        $this->soap_url = env('E911_ERL_SOAP_URL');
-        $this->soap_wsdl = env('E911_ERL_SOAP_WSDL');
+        parent::__construct($attributes);
+        $this->soap_url = config('e911.erl.soap_url');
+        $this->soap_wsdl = config('e911.erl.soap_wsdl');
     }
 
     public function add($name, array $address, $elin = null)
@@ -57,11 +57,11 @@ class E911Erl extends E911
         }
         print_r($elin); */
         try{
-            $RESULT = $EGW->addERL($name,$address,$elin);
+            return $EGW->addERL($name,$address,$elin);
         } catch (\Exception $e) {
-            print $e->getMessage();
+            Log::error('E911 addERL failed', ['erl' => $name, 'message' => $e->getMessage()]);
+            throw $e;
         }
-        return $RESULT;
     }
 
     public function remove($name)
@@ -70,16 +70,16 @@ class E911Erl extends E911
         $EGW = $this->getEgw();
 
         try{
-            $RESULT = $EGW->deleteERL($name);
+            return $EGW->deleteERL($name);
         } catch (\Exception $e) {
-            print $e->getMessage();
+            Log::error('E911 deleteERL failed', ['erl' => $name, 'message' => $e->getMessage()]);
+            throw $e;
         }
-        return $RESULT;
     }
 
 /*     public function getTMSElin()
     {
-        $tms = new TMS(env('TMS_URL'),env('TMS_USERNAME'),env('TMS_PASSWORD'));
+        $tms = new TMS(config('tms.url'),config('tms.username'),config('tms.password'));
         $elins = $tms->getCaElins();
         $elin = $elins->where('name',$this->erl_id)->first();
         if($elin)
@@ -90,7 +90,7 @@ class E911Erl extends E911
 
     public function reserveElin()
     {
-        $tms = new TMS(env('TMS_URL'),env('TMS_USERNAME'),env('TMS_PASSWORD'));
+        $tms = new TMS(config('tms.url'),config('tms.username'),config('tms.password'));
         return $tms->reserveCaElin($this->erl_id);
     }
 
@@ -101,7 +101,7 @@ class E911Erl extends E911
         {
             return null;
         }
-        $tms = new TMS(env('TMS_URL'),env('TMS_USERNAME'),env('TMS_PASSWORD'));
+        $tms = new TMS(config('tms.url'),config('tms.username'),config('tms.password'));
         return $tms->releaseCaElin($elin['id']);
     } */
 

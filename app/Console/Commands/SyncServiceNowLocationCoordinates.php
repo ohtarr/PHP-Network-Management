@@ -38,7 +38,7 @@ class SyncServiceNowLocationCoordinates extends Command
             $this->line("");
         }
 
-        $apiKey = env('GOOGLE_GEOCODING_API_KEY');
+        $apiKey = config('google.geocoding_api_key');
         if (!$apiKey) {
             $this->error("Crikey! GOOGLE_GEOCODING_API_KEY is not set in your .env file, mate!");
             return 1;

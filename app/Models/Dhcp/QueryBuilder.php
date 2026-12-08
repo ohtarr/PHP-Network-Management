@@ -12,13 +12,13 @@ class QueryBuilder
 
     public function __construct()
     {
-        $this->baseurl = env('DHCP_URL');
+        $this->baseurl = config('dhcp.url');
         $this->token = $this->getToken();
     }
 
     public static function getToken()
     {
-        return Azure::getToken('api://' . env('DHCP_CLIENT_ID') . '/.default');
+        return Azure::getToken('api://' . config('dhcp.client_id') . '/.default');
     }
 
     public function getGuzzleClient()

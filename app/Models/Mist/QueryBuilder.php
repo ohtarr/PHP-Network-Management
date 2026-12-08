@@ -14,9 +14,9 @@ class QueryBuilder
 
     public function __construct()
     {
-        $this->token = env('MIST_TOKEN');
-        $this->baseurl = env('MIST_BASE_URL');
-        $this->orgid = env('MIST_ORG_ID');
+        $this->token = config('mist.token');
+        $this->baseurl = config('mist.base_url');
+        $this->orgid = config('mist.org_id');
     }
 
     public function getGuzzleClient()

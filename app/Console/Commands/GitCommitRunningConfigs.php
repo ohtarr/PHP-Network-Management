@@ -32,7 +32,7 @@ class GitCommitRunningConfigs extends Command
      */
     public function handle()
     {
-        $repoPath = base_path(env('RUNNING_CONFIGS_REPO_PATH', 'storage/git-repos/running-configs'));
+        $repoPath = base_path(config('running_configs.repo_path'));
 
         if (!is_dir($repoPath)) {
             $this->error("Running configs repo path does not exist: {$repoPath}");

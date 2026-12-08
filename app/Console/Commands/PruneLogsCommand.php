@@ -30,7 +30,7 @@ class PruneLogsCommand extends Command
     {
         // --days option overrides the env variable; env falls back to 90
         // Use $_ENV directly so putenv() changes in tests are picked up immediately.
-        $days = (int) ($this->option('days') ?? ($_ENV['LOG_RETENTION_DAYS'] ?? env('LOG_RETENTION_DAYS', 90)));
+        $days = (int) ($this->option('days') ?? ($_ENV['LOG_RETENTION_DAYS'] ?? config('automation.log_retention_days')));
 
         if ($days <= 0) {
             $this->error("Retention period must be greater than 0 days. Got: {$days}");

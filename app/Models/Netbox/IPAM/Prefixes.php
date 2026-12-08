@@ -311,8 +311,8 @@ class Prefixes extends BaseModel
             }
             if($this->role->name == "VOICE")
             {
-                $cm1 = env('CALLMANAGER1');
-                $cm2 = env('CALLMANAGER2');
+                $cm1 = config('netbox.callmanager1');
+                $cm2 = config('netbox.callmanager2');
                 $params['vlan'] = "9";
                 $params['voice_servers'] = [$cm1, $cm2];
             }

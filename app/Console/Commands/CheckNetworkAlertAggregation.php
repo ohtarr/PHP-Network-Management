@@ -34,7 +34,7 @@ class CheckNetworkAlertAggregation extends Command
      */
     public function handle(): int
     {
-        $netmonSysId = env('SNOW_NETMON_SYSID');
+        $netmonSysId = config('servicenow.netmon_sysid');
 
         if (!$netmonSysId) {
             $this->error('SNOW_NETMON_SYSID is not set in .env');
@@ -60,7 +60,7 @@ class CheckNetworkAlertAggregation extends Command
         Log::warning('CheckNetworkAlertAggregation', ['state' => 'no_incidents_found']);
 
         try {
-            $existingTicket = Incident::where('assignment_group', '=', env('SNOW_NETWORKSERVICES_SYSID'))
+            $existingTicket = Incident::where('assignment_group', '=', config('servicenow.networkservices_sysid'))
                 ->where('short_description', '=', self::ALERT_SHORT_DESCRIPTION)
                 ->where('active', '=', 'true')
                 ->first();
@@ -85,7 +85,7 @@ class CheckNetworkAlertAggregation extends Command
                 'short_description' => self::ALERT_SHORT_DESCRIPTION,
                 'description'       => "The Network Alert Aggregation system hasn't created any incidents in the past 24 hours.  Please investigate",
                 'caller_id'         => $netmonSysId,
-                'assignment_group'  => env('SNOW_NETWORKSERVICES_SYSID'),
+                'assignment_group'  => config('servicenow.networkservices_sysid'),
                 'category'          => 'network',
             ]);
         } catch (\Exception $e) {

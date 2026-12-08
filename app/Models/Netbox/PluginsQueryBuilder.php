@@ -12,7 +12,7 @@ class PluginsQueryBuilder extends QueryBuilder
 
     public function buildUrl()
     {
-        return env('NETBOX_BASE_URL') . "/api/plugins/" . $this->model->getApp() . "/" . $this->model->getModel() . "/";
+        return config('netbox.base_url') . "/api/plugins/" . $this->model->getApp() . "/" . $this->model->getModel() . "/";
     }
 
 }

@@ -9,7 +9,7 @@ class DnsBaseModel extends BaseModel
 {
     public static function getZone()
     {
-        return env('DNSZONE');
+        return config('gizmo.dns_zone');
     }
 
     public static function getType()

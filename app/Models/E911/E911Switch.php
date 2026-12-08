@@ -7,6 +7,7 @@ Library for accessing E911 Gateway SWITCHES
 namespace App\Models\E911;
 
 use App\Models\E911\E911;
+use Illuminate\Support\Facades\Log;
 //use \EmergencyGateway\EGW;
 
 class E911Switch extends E911
@@ -18,21 +19,19 @@ class E911Switch extends E911
 
     protected $guarded = [];
 
-    //Initialize the model with the BASE_URL from env.
-    //public static function init()
-    //{
-    //    parent::init();
-    //    static::$all_url = env('E911_SWITCH_URL');
-    //    static::$soap_url = env('E911_SWITCH_SOAP_URL');
-    //    static::$soap_wsdl = env('E911_SWITCH_SOAP_WSDL');
-    //}
+    //Never serialize SNMP credentials stored in layer2_switches.
+    protected $hidden = [
+        'switch_snmp_community',
+        'switch_snmp_security_name',
+        'switch_snmp_auth_passphrase',
+        'switch_snmp_encrypt_passphrase',
+    ];
 
-    public function __construct()
+    public function __construct(array $attributes = [])
     {
-        parent::__construct();
-        $this->all_url = env('E911_ERL_URL');
-        $this->soap_url = env('E911_SWITCH_SOAP_URL');
-        $this->soap_wsdl = env('E911_SWITCH_SOAP_WSDL');
+        parent::__construct($attributes);
+        $this->soap_url = config('e911.switch.soap_url');
+        $this->soap_wsdl = config('e911.switch.soap_wsdl');
     }
 
     public function add($ip, $vendor, $erl, $name)
@@ -48,11 +47,11 @@ class E911Switch extends E911
         ];
 
         try{
-            $RESULT = $EGW->add_switch($params);
+            return $EGW->add_switch($params);
         } catch (\Exception $e) {
-            print $e->getMessage();
+            Log::error('E911 add_switch failed', ['switch_ip' => $ip, 'message' => $e->getMessage()]);
+            throw $e;
         }
-        return $RESULT;
     }
 
     public function modify($ip, $vendor, $erl, $name)
@@ -68,11 +67,11 @@ class E911Switch extends E911
         ];
 
         try{
-            $RESULT = $EGW->update_switch($params);
+            return $EGW->update_switch($params);
         } catch (\Exception $e) {
-            print $e->getMessage();
+            Log::error('E911 update_switch failed', ['switch_ip' => $ip, 'message' => $e->getMessage()]);
+            throw $e;
         }
-        return $RESULT;
     }
 
     public function remove($ip)
@@ -81,11 +80,11 @@ class E911Switch extends E911
         $EGW = $this->getEgw();
 
         try{
-            $RESULT = $EGW->delete_switch($ip);
+            return $EGW->delete_switch($ip);
         } catch (\Exception $e) {
-            print $e->getMessage();
+            Log::error('E911 delete_switch failed', ['switch_ip' => $ip, 'message' => $e->getMessage()]);
+            throw $e;
         }
-        return $RESULT;
     }
 
 }

@@ -12,8 +12,8 @@ class QueryBuilder
 
     public function __construct()
     {
-        $this->token = env('LIBRENMS_API_TOKEN');
-        $this->baseurl = env('LIBRENMS_BASE_URL');
+        $this->token = config('librenms.api_token');
+        $this->baseurl = config('librenms.base_url');
     }
 
     public function getGuzzleClient()

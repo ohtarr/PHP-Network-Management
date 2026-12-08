@@ -31,7 +31,7 @@ class BaseModel
 
     public function buildUrl()
     {
-        return env('SNIPEIT_BASE_URL') . $this->getModel();
+        return config('snipeit.base_url') . $this->getModel();
     }
 
     public static function hydrateOne($data)

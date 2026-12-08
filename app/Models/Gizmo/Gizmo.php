@@ -43,12 +43,12 @@ class Gizmo extends Model
     //Initialize the model with the BASE_URL from env.
     public static function init()
     {
-        static::$base_url = env('GIZMO_URL');
+        static::$base_url = config('gizmo.url');
     }
 
     public static function getToken()
     {
-        return Azure::getToken('api://' . env('GIZMO_CLIENT_ID') . '/.default');
+        return Azure::getToken('api://' . config('gizmo.client_id') . '/.default');
     }
 
     //get ALL records of this model
@@ -189,7 +189,7 @@ class Gizmo extends Model
 
         $body = $this->toArray();
 
-        $token = Azure::getToken('api://' . env('GIZMO_CLIENT_ID') . '/.default');
+        $token = Azure::getToken('api://' . config('gizmo.client_id') . '/.default');
 
         $verb = "POST";
         $url = static::$base_url . static::$save_url_suffix;
@@ -221,7 +221,7 @@ class Gizmo extends Model
         $body = [static::$key => $this->{static::$key}];
         print_r($body);
 
-        $token = Azure::getToken('api://' . env('GIZMO_CLIENT_ID') . '/.default');
+        $token = Azure::getToken('api://' . config('gizmo.client_id') . '/.default');
 
         $verb = "DELETE";
         $url = static::$base_url . static::$get_url_suffix;

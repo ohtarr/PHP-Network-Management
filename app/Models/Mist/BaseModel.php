@@ -21,7 +21,7 @@ class BaseModel extends Model
 
     public static function getOrgId()
     {
-        return env('MIST_ORG_ID');
+        return config('mist.org_id');
     }
 
     public static function getApp()

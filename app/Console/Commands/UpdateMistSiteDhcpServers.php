@@ -44,10 +44,10 @@ class UpdateMistSiteDhcpServers extends Command
             $settings = $site->getSettings();
             $vars = isset($settings->vars) ? (array) $settings->vars : [];
 
-            $vars['DHCP_1'] = env('MIST_DHCP_1');
-            $vars['DHCP_2'] = env('MIST_DHCP_2');
-            $vars['DHCP_3'] = env('MIST_DHCP_3');
-            $vars['DHCP_4'] = env('MIST_DHCP_4');
+            $vars['DHCP_1'] = config('mist.dhcp_1');
+            $vars['DHCP_2'] = config('mist.dhcp_2');
+            $vars['DHCP_3'] = config('mist.dhcp_3');
+            $vars['DHCP_4'] = config('mist.dhcp_4');
 
             $params = ['vars' => $vars];
 

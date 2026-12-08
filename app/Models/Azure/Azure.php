@@ -16,7 +16,7 @@ class Azure extends Model
         {
             return $token;
         }
-        $app = new AzureApp(env('AZURE_AD_TENANT_ID'),env('AZURE_AD_CLIENT_ID'),env('AZURE_AD_CLIENT_SECRET'));
+        $app = new AzureApp(config('azure.tenant_id'),config('azure.client_id'),config('azure.client_secret'));
         $array = $app->getRawToken($scope);
 
         Cache::store('cache_general')->put('msoauth_token_' . $scope, $array['access_token'], $array['expires_in']*.95);
