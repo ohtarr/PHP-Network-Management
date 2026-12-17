@@ -42,7 +42,7 @@ class syncMist extends Command
         'enabled'     => true,
         'version'     => 'custom',
         'time_of_day' => '02:00',
-        'day_of_week' => 'thu',
+        'day_of_week' => 'sun',
     ];
 
     public function handle()
